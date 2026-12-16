@@ -1,0 +1,15 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Not released: inputs (official data, not redistributable, and downloaded weights), run outputs, private notes, the archive.
+# inputs/official/ and outputs/ are kept as folders through an empty placeholder file named after their use.
+/inputs/*
+!/inputs/official/
+/inputs/official/*
+!/inputs/official/_put_official_zips_here
+/outputs/*
+!/outputs/_outputs_will_be_put_here
+/notes/
+/archive/
