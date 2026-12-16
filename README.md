@@ -47,7 +47,7 @@ bash scripts/reproduce.sh
 **用附上的權重只推論**（約 2.6 小時）
 
 ```bash
-curl -LO https://github.com/ArnoldChen0601/SolarPanel/releases/download/v1.0.0/SolarPanel_weights.zip    # 約 1.8 GB
+curl -LO https://github.com/ArnoldChen0601/AICUP2026-SolarPanel-Team_10945/releases/download/v1.0.0/SolarPanel_weights.zip    # 約 1.8 GB
 unzip SolarPanel_weights.zip    # 在專案根目錄解開，模型放進 outputs/reproduce/
 bash scripts/reproduce.sh
 ```

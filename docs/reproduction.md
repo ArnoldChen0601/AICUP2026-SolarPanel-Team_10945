@@ -83,7 +83,7 @@ identical to the final submission file
 另附的 `SolarPanel_weights.zip` 收錄一次從頭建置訓練出的權重（該次提交檔與最終提交檔逐位元相同）：13 個 YOLO26m-seg 偵測器、3 個 EO 與 3 個 IR 狀態分類器、7 個邊界精修 CNN，以及 5 個自我訓練學生。它發布在本專案的 Release v1.0.0（1,814,789,610 bytes，sha256 `c48bbaa7c90f8e3e1a6ee452304aa2611c710d26b1ff266d4e2f78abd710ea0a`）。
 
 ```bash
-curl -LO https://github.com/ArnoldChen0601/SolarPanel/releases/download/v1.0.0/SolarPanel_weights.zip
+curl -LO https://github.com/ArnoldChen0601/AICUP2026-SolarPanel-Team_10945/releases/download/v1.0.0/SolarPanel_weights.zip
 echo "c48bbaa7c90f8e3e1a6ee452304aa2611c710d26b1ff266d4e2f78abd710ea0a  SolarPanel_weights.zip" | sha256sum -c -
 unzip SolarPanel_weights.zip    # 在專案根目錄解開，檔案進到 outputs/reproduce/
 bash scripts/reproduce.sh
