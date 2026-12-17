@@ -28,7 +28,7 @@
 | 1 | 組成物件 | 座標、刪除 | 第 3 節 |
 | 2 | 破裂重識別、影像拼接 | 標籤 | 第 5.1 節 |
 | 3 | 由標註遮罩反推頂點 | 座標 | 第 3.5 節 |
-| 4 | 熱斑改判（在此規劃，於第 5 步的前兩條規則之後套用） | 標籤 | 第 5.2 節 |
+| 4 | 熱斑改判（套用時機見第 5.2 節） | 標籤 | 第 5.2 節 |
 | 5 | 格點結構規則的前六條 | 新增、刪除 | 第 6 節 |
 | 6 | 灰階 IR 在新幾何上重判；灰階再補框與格點修補 | 標籤、新增、刪除 | 第 5.2、6 節 |
 | 7 | 偽彩色熱斑形狀規則、跨影像一致化與補判 | 標籤 | 第 5.3、5.4 節 |
@@ -43,7 +43,7 @@
 
 ### 3.1 模組偵測（`geometry/yolo.py`、`geometry/ensemble.py`）
 
-- 每個模態訓練單一類別「模組」的 Ultralytics YOLO26m-seg（Jocher et al. 2023、2026；版本 8.4.156，以 `yolo26m-seg.pt` 初始化）：EO 輸入 1280 px、IR 960 px，30 epochs，其餘設定見附錄 A。同一配方以 5 個種子各訓練一次：第 1 個是參考偵測器，另外 4 個只用於第 3.4 節的集成。IR 另依 3 折分組交叉驗證（附錄 B）各訓練一個偵測器（每次用其中兩折），對沒有參與訓練的那一折預測，得到 Training 的折外預測框（out-of-fold prediction）（第 3.2、4.3 節）。
+- 每個模態訓練單一類別「模組」的 Ultralytics YOLO26m-seg（Jocher, Qiu, Chaurasia 2026；Jocher, Qiu, Liu et al. 2026；版本 8.4.156，以 `yolo26m-seg.pt` 初始化）：EO 輸入 1280 px、IR 960 px，30 epochs，其餘設定見附錄 A。同一配方以 5 個種子各訓練一次：第 1 個是參考偵測器，另外 4 個只用於第 3.4 節的集成。IR 另依 3 折分組交叉驗證（附錄 B）各訓練一個偵測器（每次用其中兩折），對沒有參與訓練的那一折預測，得到 Training 的折外預測框（out-of-fold prediction）（第 3.2、4.3 節）。
 - 推論時以 Ultralytics 的非極大值抑制取得實例（IoU 0.70、不分類別、每張至多 300 個、信心門檻 0.001，分割遮罩以原圖解析度輸出），分割遮罩的輪廓以 Douglas–Peucker 演算法（Douglas & Peucker 1973）簡化到至多 100 個頂點；分數 ≥ 0.25 的實例進入後續步驟。
 - 所有以灰階訓練的模型都把 IR 讀成 ITU-R BT.601 亮度，偽彩色熱像也一樣。偽彩色的色盤反查值（colormap inversion）用於判定數量（第 4.4 節）、熱斑形狀規則（第 5.3、5.4 節），以及跨影像對應的內容檢驗中的亮點對比（第 5.4 節）。
 
@@ -114,7 +114,7 @@
 ### 5.1 破裂重識別與影像拼接（`eo/crack_recall.py`、`eo/crack_mosaic.py`）
 
 - **重識別**（re-identification）：每個 EO 實例校正成 120 × 200 的圖塊，去除背景與週期性的電池片紋路後，以正規化互相關與已判破裂的同尺度實例組成的範本比對。虛無分布取同一批影像中其他模組的相似度，門檻取三者最大：Bonferroni 校正（族系錯誤率 0.05，常態近似）、虛無分布的最大值、最大值加 2 個標準差；超過的實例補判為 `crack`。
-- **影像拼接**（Brown & Lowe 2007）：同尺度的影像兩兩以 SIFT 配準，並聯合最佳化成同一案場的拼接圖，各實例投到實體模組的格點位置上投票。與已判定破裂同一格點位置、且投票指向它的未判實例補判為 `crack`。同時滿足下列條件的已判實例撤回：分類器不支持（平均機率 < 0.5 且相對 logit < 12）、與其他有痕跡支持的同尺度破裂影像沒有強配準連結（≥ 50 個內點），而且本身的痕跡支持度低於虛無分布的最大值。
+- **影像拼接**（Brown & Lowe 2007）：同尺度的影像兩兩以 SIFT 配準，並聯合最佳化成同一案場的拼接圖，各實例投到實體模組的格點位置上投票。與已判定破裂同一格點位置、且投票指向它的未判實例補判為 `crack`。同時滿足下列條件的已判實例撤回：分類器不支持（平均機率 < 0.5 且相對 logit < 12）、與其他經重識別支持的同尺度破裂影像沒有強配準連結（≥ 50 個內點），而且本身的重識別相似度低於虛無分布的最大值。
 
 ### 5.2 熱斑改判（`ir/hotspot_relabel.py`）
 
@@ -253,7 +253,7 @@ $`x_e`$ 是邊別與位置的固定效應，$`w_e`$ 是沿模組間隙的位置�
 - Gneiting, T. (2011). Making and evaluating point forecasts. *Journal of the American Statistical Association* 106(494), 746–762.
 - Golub, G. H., Van Loan, C. F. (1980). An analysis of the total least squares problem. *SIAM Journal on Numerical Analysis* 17(6), 883–893.
 - He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep residual learning for image recognition. *CVPR 2016*, 770–778.
-- Jocher, G., Qiu, J., Chaurasia, A. (2023). Ultralytics YOLO (software, AGPL-3.0; version 8.4.156 used). https://github.com/ultralytics/ultralytics
+- Jocher, G., Qiu, J., Chaurasia, A. (2026). Ultralytics YOLO (software, AGPL-3.0; version 8.4.156). https://github.com/ultralytics/ultralytics
 - Jocher, G., Qiu, J., Liu, M., Lyu, S., Akyon, F. C., Kalfaoglu, M. E. (2026). Ultralytics YOLO26: Unified real-time end-to-end vision models. arXiv:2606.03748.
 - King, G., Zeng, L. (2001). Logistic regression in rare events data. *Political Analysis* 9(2), 137–163.
 - Kohonen, T. (1985). Median strings. *Pattern Recognition Letters* 3(5), 309–313.
